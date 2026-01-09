@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bilgisayar Ağları Final Sınavı Testi</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #e0e0e0;
+            --accent-color: #bb86fc;
+            --correct-color: #03dac6;
+            --wrong-color: #cf6679;
+            --hover-color: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--accent-color);
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 10px;
+        }
+
+        .score-board {
+            text-align: right;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            position: sticky;
+            top: 0;
+            background-color: var(--bg-color);
+            padding: 10px;
+            z-index: 100;
+            border-bottom: 1px solid #333;
+        }
+
+        .question-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            border: 1px solid #333;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background-color: #2c2c2c;
+            color: var(--text-color);
+            border: 1px solid #444;
+            padding: 12px 15px;
+            text-align: left;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1rem;
+        }
+
+        .option-btn:hover:not(.disabled) {
+            background-color: var(--hover-color);
+            border-color: var(--accent-color);
+        }
+
+        .option-btn.correct {
+            background-color: rgba(3, 218, 198, 0.2);
+            border-color: var(--correct-color);
+            color: var(--correct-color);
+            font-weight: bold;
+        }
+
+        .option-btn.wrong {
+            background-color: rgba(207, 102, 121, 0.2);
+            border-color: var(--wrong-color);
+            color: var(--wrong-color);
+            text-decoration: line-through;
+        }
+
+        .explanation {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #252525;
+            border-left: 4px solid var(--accent-color);
+            border-radius: 0 5px 5px 0;
+            display: none; /* Başlangıçta gizli */
+            font-size: 0.95rem;
+        }
+
+        .explanation strong {
+            color: var(--accent-color);
+        }
+
+        .explanation ul {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+        .explanation li {
+            margin-bottom: 8px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 4px;
+        }
+
+        .disabled {
+            cursor: default;
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Bilgisayar Ağları Final Çalışması</h1>
+    <div class="score-board">
+        Puan: <span id="score">0</span> / <span id="total">0</span>
+    </div>
+
+    <div id="quiz-container">
+        </div>
+</div>
+
+<script>
+    const quizData = [
+        {
+            question: "1) Aşağıdakilerden hangisi Türkiye internet servis sağlayıcılarının yaygın kullandığı modem iletişim protokoldür?",
+            options: { A: "PPPoA", B: "PPPoE", C: "ATM", D: "Frame Relay", E: "Metro Ethernet" },
+            correct: "B",
+            details: [
+                "<strong>PPPoA:</strong> Verileri ATM denen küçük hücrelerle (cell) gönderir, eski teknolojidir. Ethernet üzerinden gönderme değildir.",
+                "<strong>PPPoE (Doğru):</strong> Verileri Point To Point (PPP) protokolünü Ethernet çerçeveleri içine kapsülleyerek gönderir. En çok kullanılan budur.",
+                "<strong>ATM:</strong> Modern iletişim protokolü değildir. Ağ anahtarlamadır. Bir taşıma yoludur. PPPoE ise yolda giden 'araba' gibidir.",
+                "<strong>Frame Relay:</strong> Şirketlerin birbirine bağlanması için kurulan eski bir WAN teknolojisidir.",
+                "<strong>Metro Ethernet:</strong> Bu bir protokol değil, bir internet erişim hizmet türüdür. Genelde şirketlere veya üniversitelere verilen çok yüksek hızlı fiber internet hattıdır."
+            ]
+        },
+        {
+            question: "2) Türkiye için standart asimetrik XDSL teknolojisinin maksimum upload hızı aşağıdakilerden hangisi olabilir?",
+            options: { A: "0.5", B: "2", C: "4", D: "8", E: "32" },
+            correct: "B",
+            details: [
+                "<strong>Cevap 2 Mbps:</strong> Türkiye'de VDSL (Fiber altyapılı bakır kablo) yaygınlaşmaya başladığında, en popüler paketlerden biri olan 24 Mbps download paketinin upload hızı 2 Mbps olarak sınırlandırılmıştı."
+            ]
+        },
+        {
+            question: "3) Türkiye için standart asimetrik XDSL teknolojisinin maksimum download hızı aşağıdakilerden hangisi olabilir?",
+            options: { A: "8", B: "24", C: "50", D: "100", E: "1000" },
+            correct: "D",
+            details: [
+                "<strong>Cevap 100 Mbps:</strong> VDSL2 teknolojisi ile bakır kablo üzerinden teorik ve pratik olarak 100 Mbps hıza ulaşılabilir."
+            ]
+        },
+        {
+            question: "4) Aşağıdakilerden hangisi günümüzdeki ev kullanıcıları için uygun bir teknoloji değildir?",
+            options: { A: "Frame Relay", B: "ISDN", C: "WIFI", D: "4G", E: "Fiber Ethernet" },
+            correct: "A",
+            details: [
+                "<strong>Frame Relay (Cevap):</strong> Paket anahtarlamadır. Geniş WAN ağları içindir, kurumsal odaklıdır ve maliyeti çoktur. Amacı internetten ziyade Ankara ve İstanbul'daki şubeleri birbirine bağlamaktır.",
+                "<strong>ISDN:</strong> Mevcut telefon hatları üzerinden dijital veri iletimi sağlayan teknolojidir (Eski ev interneti).",
+                "<strong>WIFI:</strong> Ev içindeki kablosuz internettir.",
+                "<strong>4G:</strong> 4. nesil mobil iletişim teknolojisidir. Superbox ile eve internet sağlamayı da mümkün kılar.",
+                "<strong>Fiber Ethernet:</strong> Fiber optik kablolarla eve kadar gelen yüksek hızlı internettir (FTTH)."
+            ]
+        },
+        {
+            question: "5) Aşağıdakilerden hangisi günümüzde LAN topolojisinde kullanılmaz?",
+            options: { A: "Router", B: "AccessPoint", C: "Switch", D: "Ethernet Card", E: "Firewall" },
+            correct: "A",
+            details: [
+                "<strong>Router (Cevap):</strong> Router'ın amacı iki FARKLI ağı (LAN ve WAN) birbirine bağlamaktır. Sadece LAN içindeki (örneğin iki bilgisayar arası) dosya transferi için Router'a gerek yoktur, Switch yeterlidir.",
+                "<strong>AccessPoint:</strong> Kablolu ağı kablosuz ağa çeviren cihazdır, LAN elemanıdır.",
+                "<strong>Switch:</strong> Bilgisayarları birbirine bağlayan cihazdır, LAN'ın merkezidir.",
+                "<strong>Ethernet Card:</strong> Bilgisayarın ağa dahil olabilmesi için gereken ilk fiziksel şarttır.",
+                "<strong>Firewall:</strong> Hem donanım hem yazılım olarak LAN içindeki cihazlarda çalışabilir."
+            ]
+        },
+        {
+            question: "6) LAN’da bulunan bilgisayar ağ cihazlarının MAC adreslerinin hangi uygulama ile görebiliriz?",
+            options: { A: "Ping", B: "Tracert", C: "IpConfig", D: "IfConfig", E: "Arp" },
+            correct: "E",
+            details: [
+                "<strong>Arp (Cevap):</strong> Bilgisayarlar birbirleriyle konuşurken arka planda IP adresini MAC (Fiziksel) adresine çevirmeleri gerekir. Bilgisayar, konuştuğu cihazların IP ve MAC eşleşmelerini bir tabloda (ARP Cache) tutar.",
+                "<strong>Ping:</strong> Bir IP adresine veri paketi yollayıp orada olup olmadığını kontrol eder.",
+                "<strong>Tracert:</strong> Yol takibidir, paketlerin hangi routerlardan geçtiğini gösterir.",
+                "<strong>IpConfig:</strong> Sadece kendi bilgisayarının IP ve MAC bilgisini verir, ağdaki diğer cihazları listelemez.",
+                "<strong>IfConfig:</strong> IpConfig'in Linux versiyonudur."
+            ]
+        },
+        {
+            question: "7) Sadece belirli bir kuruluş içindeki bilgisayarları, yerel ağları (LAN) ve geniş alan ağlarını (WAN) birbirine bağlayan ağa ne denir?",
+            options: { A: "Wimax", B: "LAN", C: "Intranet", D: "WAN", E: "Metro Ethernet" },
+            correct: "C",
+            details: [
+                "<strong>Intranet (Cevap):</strong> Intra (İç) + Net (Ağ). Kurum içi özel internet demektir. Sadece çalışanlar erişebilir.",
+                "<strong>Wimax:</strong> Geniş yerlere kablosuz internet erişimi sağlar (Güçlü WiFi gibi).",
+                "<strong>LAN:</strong> Sadece tek bir lokasyonu kapsar, WAN'ları bağlamaz.",
+                "<strong>WAN:</strong> Geniş Ağ Alanıdır, halka açık olabilir. Soruda kuruma özel yapı sorulmaktadır."
+            ]
+        },
+        {
+            question: "8) İnternet üzerindeki yerel bir ağ (ya da internete bağlı bir bilgisayar) ile, dış dünya arasındaki ilişkiyi sağlayan bir yardımcı geçiş (vekil gateway) sistemi aşağıdakilerden hangisidir?",
+            options: { A: "DHCP", B: "Router", C: "DNS", D: "Http Server", E: "Proxy" },
+            correct: "E",
+            details: [
+                "<strong>Proxy (Cevap):</strong> 'Vekil' sunucudur. Sen Google'a git dediğinde isteği alır, senin yerine o siteye gider ve cevabı sana getirir.",
+                "<strong>DHCP:</strong> Ağa giren cihazlara otomatik IP dağıtan servistir.",
+                "<strong>Router:</strong> Trafiği geçiren kapıdır ama 'vekil' değildir, paketin içeriğiyle ilgilenmez, sadece adrese teslim eder.",
+                "<strong>DNS:</strong> Alan adının (google.com) IP karşılığını söyler.",
+                "<strong>Http Server:</strong> Web sitelerinin barındırıldığı sunucudur."
+            ]
+        },
+        {
+            question: "9) Aşağıdakilerden hangisi kablosuz bir ağın parçası değildir?",
+            options: { A: "AccesPoint", B: "Bluetooth", C: "Repeater", D: "Modem", E: "Infrared" },
+            correct: "D",
+            details: [
+                "<strong>Modem (Cevap):</strong> Modem fiziksel olarak kablo (telefon/fiber) ile interneti alan cihazdır. Kablosuz özelliği Access Point kısmından gelir. Saf modem kablolu bir WAN cihazıdır.",
+                "<strong>AccessPoint:</strong> Kablolu ağı havadan radyo dalgalarıyla dağıtır.",
+                "<strong>Bluetooth:</strong> Kısa mesafeli kablosuz veri aktarımıdır.",
+                "<strong>Repeater:</strong> Kablosuz sinyali güçlendiren tekrarlayıcıdır.",
+                "<strong>Infrared:</strong> Kızılötesi ışık dalgaları ile kablosuz iletişimdir."
+            ]
+        },
+        {
+            question: "10) Aşağıdakilerden hangisi kablosuz ağların üstünlüklerinden değildir?",
+            options: { A: "Taşınabilirlik", B: "Zor kurulum", C: "Erişebilirlik", D: "Maliyet", E: "Kolay İletişim" },
+            correct: "B",
+            details: [
+                "<strong>Zor Kurulum (Cevap):</strong> Bu bir üstünlük değildir, olumsuz bir özelliktir. Ayrıca kablosuz ağların kurulumu kabloluya göre daha kolaydır (kablo çekme derdi yoktur)."
+            ]
+        },
+        {
+            question: "11) Aşağıdakilerden hangisi kablosuz ağların üstünlüklerindendir?",
+            options: { A: "Güvenlik", B: "Yüksek Hız", C: "Sınırsız Kullanıcı", D: "Sağlıklı", E: "Kapsama alanı" },
+            correct: "E",
+            details: [
+                "<strong>Kapsama Alanı (Cevap):</strong> Kablo çekmenin zor olduğu geniş alanlara interneti ulaştırmak için en büyük avantajdır.",
+                "Diğer şıklar (Güvenlik, Hız) kablosuz ağların dezavantajlarıdır."
+            ]
+        },
+        {
+            question: "12) Aşağıdaki cihazlardan hangisi kablosuz ağda çalışamaz?",
+            options: { A: "Yazıcı", B: "Smart TV", C: "Kamera", D: "Harici Depolama", E: "Sata Disk" },
+            correct: "E",
+            details: [
+                "<strong>Sata Disk (Cevap):</strong> Bilgisayarın kasasının içinde bulunan, kablo ile anakarta bağlanan bir donanımdır. Kendi başına Wi-Fi özelliği yoktur.",
+                "Diğer cihazlar (Yazıcı, TV, Kamera) kendi içlerinde Wi-Fi modülü barındırabilir."
+            ]
+        },
+        {
+            question: "13) Aşağıdakilerden hangisi en hızlı 802.11 kablosuz iletişim standartlıdır?",
+            options: { A: "a", B: "ac", C: "n", D: "g", E: "b" },
+            correct: "B",
+            details: [
+                "<strong>ac (Cevap):</strong> Wi-Fi 5 olarak bilinir, en modern ve en hızlısıdır (Gigabit hızları).",
+                "<strong>n:</strong> Hızlıdır ama ac kadar değil.",
+                "<strong>a / g:</strong> Eski ve orta seviye hız (54 Mbps).",
+                "<strong>b:</strong> En yavaş ve en eski standart (11 Mbps)."
+            ]
+        },
+        {
+            question: "15) Aşağıdakilerden hangisi kablosuz ağlarda en yüksek güvenlik sağlar?",
+            options: { A: "WEP", B: "WPA", C: "WPA2", D: "CHAP", E: "PAP" },
+            correct: "C",
+            details: [
+                "<strong>WPA2 (Cevap):</strong> AES (Advanced Encryption Standard) adı verilen askeri düzeyde güçlü bir şifreleme algoritması kullanır.",
+                "<strong>WEP:</strong> Wi-Fi'nin ilk ve çok güvensiz güvenlik standardıdır.",
+                "<strong>WPA:</strong> WEP'in açıklarını kapatmak için çıkarılan ara sürümdür.",
+                "<strong>CHAP / PAP:</strong> Wi-Fi şifrelemesi değil, kimlik doğrulama protokolleridir."
+            ]
+        },
+        {
+            question: "16) Aşağıdakilerden hangisinin veri iletişimi en yavaştır?",
+            options: { A: "IrDA", B: "Fiber", C: "Bluetooth", D: "Wifi", E: "Ethernet 100 Base" },
+            correct: "A",
+            details: [
+                "<strong>IrDA (Cevap):</strong> Kızılötesi veri iletişimidir. Çok eski ve yavaştır (Kbps seviyeleri).",
+                "<strong>Bluetooth:</strong> IrDA'nın yerini almıştır, daha hızlıdır (Mbps).",
+                "<strong>Ethernet / Wifi:</strong> Yüksek hızlı ağ bağlantılarıdır.",
+                "<strong>Fiber:</strong> Işık hızında iletişim sağlar, en hızlısıdır."
+            ]
+        },
+        {
+            question: "17) Aşağıdakilerden hangisi Cisco sertifikalılarından biridir?",
+            options: { A: "MSP", B: "MCSA", C: "MCSE", D: "CCNA", E: "Hiçbiri" },
+            correct: "D",
+            details: [
+                "<strong>CCNA (Cevap):</strong> Cisco Certified Network Associate. Cisco'nun en popüler ağ mühendisliği sertifikasıdır.",
+                "<strong>MCSA / MCSE:</strong> Microsoft'a ait sertifikalardır.",
+                "<strong>MSP:</strong> Yönetilen Hizmet Sağlayıcısı anlamına gelen genel bir terimdir."
+            ]
+        },
+        {
+            question: "18) C# programlamada Thread’ler arası veri aktarımı hangi metot ile gerçekleştirilir?",
+            options: { A: "Write", B: "Invoke", C: "Connect", D: "Send", E: "Add" },
+            correct: "B",
+            details: [
+                "<strong>Invoke (Cevap):</strong> Arka plandaki Thread'in elindeki veriyi alır ve Ana Thread'e (UI) güvenli bir şekilde aktarılmasını sağlar.",
+                "<strong>Write:</strong> Ekrana veya dosyaya yazmak içindir.",
+                "<strong>Connect / Send:</strong> Ağ soket işlemleri içindir."
+            ]
+        },
+        {
+            question: "19) Aşağıdakilerden hangisi sunucu olarak kullanılmaz?",
+            options: { A: "Http", B: "Proxy", C: "Dhcp", D: "Ftp", E: "FireWall" },
+            correct: "E",
+            details: [
+                "<strong>Firewall (Cevap):</strong> Bir hizmet sunmaz, ağ trafiğini izler ve engeller (Güvenlik Duvarı).",
+                "<strong>Http, Proxy, Dhcp, Ftp:</strong> Bunların hepsi istemciye bir veri veya hizmet (web sayfası, IP adresi, dosya) SUNAR."
+            ]
+        },
+        {
+            question: "20) Web uygulamalarında bir isteğin bitmeden diğer isteklerin de yerine gelmesini sağlayan bağlanma şekli nedir?",
+            options: { A: "senkron", B: "asenkron", C: "multicast", D: "unicast", E: "dublex" },
+            correct: "B",
+            details: [
+                "<strong>Asenkron (Cevap):</strong> Bir işlem bitmeden diğeri başlayabilir (Non-blocking). Ekran donmaz.",
+                "<strong>Senkron:</strong> Sıralı işlemdir, biri bitmeden diğeri başlamaz.",
+                "<strong>Multicast / Unicast:</strong> Veri gönderim hedef sayısıyla ilgilidir."
+            ]
+        },
+        {
+            question: "21) C# programlamada sunucu-istemci mimarisinde uygulama yazmak için gerekli bir nesne değildir?",
+            options: { A: "Thread", B: "TcpClient", C: "TcpListener", D: "WebClient", E: "IPAdress" },
+            correct: "D",
+            details: [
+                "<strong>WebClient (Cevap):</strong> Sadece HTTP (Web) istekleri içindir. Soket tabanlı sunucu kurmak için TcpListener ve TcpClient kullanılır.",
+                "<strong>TcpListener:</strong> Sunucunun portu dinlemesini sağlar.",
+                "<strong>Thread:</strong> Çoklu kullanıcı desteği için şarttır."
+            ]
+        },
+        {
+            question: "22) C# WebClient nesnesi ile aşağıdakilerden hangisini geçekleştirilmesi için uygun değildir?",
+            options: { A: "Virus denetleme", B: "Download Manager", C: "Dosya İnceleme", D: "Arama Motoru", E: "Veri alma" },
+            correct: "A",
+            details: [
+                "<strong>Virus Denetleme (Cevap):</strong> WebClient sadece veriyi getirip götüren bir 'kuryedir'. Paketin içinde virüs olup olmadığını analiz edemez.",
+                "Diğer şıklar (İndirme, Veri Çekme, Kaynak Kod Okuma) WebClient'ın temel görevleridir."
+            ]
+        },
+        {
+            question: "23) Aşağıdakilerden hangisi C# ağ programlama en temel nesnesidir?",
+            options: { A: "Socket", B: "TCpClient", C: "HttpClient", D: "WebClient", E: "Stream" },
+            correct: "A",
+            details: [
+                "<strong>Socket (Cevap):</strong> İşletim sisteminin ağ donanımıyla konuştuğu en alt seviye yazılım kapısıdır. Diğer tüm sınıflar (TcpClient, HttpClient) Socket üzerine kuruludur."
+            ]
+        },
+        {
+            question: "24) Aşağıdakilerden hangisi Java kodu derlemek ve çalıştırmak için zorunlu değildir?",
+            options: { A: "java", B: "javac", C: "JDK", D: "NetBeans", E: "JRE" },
+            correct: "D",
+            details: [
+                "<strong>NetBeans (Cevap):</strong> Bir IDE (Geliştirme Ortamı) aracıdır. Kod yazmayı kolaylaştırır ama zorunlu değildir. Not defteri ile de kod yazılıp komut satırından derlenebilir.",
+                "<strong>javac:</strong> Derleyicidir (Şart).",
+                "<strong>java:</strong> Çalıştırıcıdır (Şart).",
+                "<strong>JDK:</strong> Geliştirme kitidir (Şart)."
+            ]
+        },
+        {
+            question: "25) Ağ programlamada soket için en az öneme sahiptir?",
+            options: { A: "Port", B: "IP", C: "UTP", D: "TCP", E: "IP Sınıfı" },
+            correct: "E",
+            details: [
+                "<strong>IP Sınıfı (Cevap):</strong> Soket oluştururken IP adresi, Port ve Protokol (TCP/UDP) zorunludur. Ancak IP'nin A, B veya C sınıfı olması yazılım tarafında önemsizdir, bu routerların işidir."
+            ]
+        },
+        {
+            question: "29) 'Wake On Lan' için aşağıdakilerden hangisi yanlıştır?",
+            options: { A: "PC/sunucu açmak için kullanılır", B: "Bilgisayar BIOS yapılandırılmalıdır", C: "Bilgisayarın IP’si kullanılır", D: "Enerji tasarrufu sağlar", E: "Ağ kartının desteği olmalı" },
+            correct: "C",
+            details: [
+                "<strong>Cevap C (Yanlış İfade):</strong> Bilgisayar kapalıyken IP adresi aktif değildir. WoL işlemi <strong>MAC Adresi</strong> (Fiziksel Adres) kullanılarak 'Magic Packet' ile yapılır."
+            ]
+        },
+        {
+            question: "30) 'Boot from Lan' için aşağıdakilerden hangisi yanlıştır?",
+            options: { A: "PC, network kartındaki yazılımdan başlatılır", B: "TFTP gerektirir", C: "DHCP gerektirir", D: "BIOS’un PXE desteği olmalıdır", E: "BIOS içinde boot sırası ayarı gerektirir" },
+            correct: "A",
+            details: [
+                "<strong>Cevap A (Yanlış İfade):</strong> PC, ağ kartındaki yazılımdan değil, ağdaki <strong>Sunucudan</strong> (Server) indirilen işletim sistemi imajından başlatılır. Kart sadece aracıdır."
+            ]
+        },
+        {
+            question: "31) Aşağıdakilerden hangisi 'Boot from Lan' için kullanılmamaktadır?",
+            options: { A: "tftpd64", B: "ImgEdit", C: "NDIS driver", D: "Disk Image", E: "WIFI" },
+            correct: "E",
+            details: [
+                "<strong>WIFI (Cevap):</strong> Boot from LAN (PXE) işlemi, işletim sistemi ve sürücüler henüz yüklenmediği için standart olarak sadece <strong>Kablolu (Ethernet)</strong> bağlantı ile çalışır. BIOS aşamasında Wi-Fi şifresi girilemez."
+            ]
+        },
+        {
+            question: "32) Esp32 veya Esp8266 Wifi modülü programlama için aşağıdakilerden hangisi kullanılmaz (dersteki uygulama)?",
+            options: { A: "Arduino IDE", B: "VisualMicro", C: "Visual Studio", D: "Eclipse", E: "ESP SDK" },
+            correct: "D",
+            details: [
+                "<strong>Eclipse (Cevap):</strong> Derste genellikle Visual Studio + VisualMicro eklentisi veya Arduino IDE kullanılır. Eclipse bu zincirin dışındadır."
+            ]
+        },
+        {
+            question: "Bir IP en fazla kaç port ile birlikte kullanılabilir?",
+            options: { A: "16384", B: "32768", C: "65535", D: "131072", E: "4294967296" },
+            correct: "C",
+            details: [
+                "<strong>Cevap 65535:</strong> TCP ve UDP protokollerinde port alanı 16-bit olduğu için maksimum 2^16 - 1 = 65535 port açılabilir."
+            ]
+        },
+        {
+            question: "33) Aşağıdakilerden hangisi ağ zamanlama protokoldür?",
+            options: { A: "NTP", B: "SNMP", C: "POP3", D: "FTP", E: "UTP" },
+            correct: "A",
+            details: [
+                "<strong>NTP (Cevap):</strong> Network Time Protocol. Saatleri senkronize eder.",
+                "<strong>SNMP:</strong> Ağ yönetim protokolüdür.",
+                "<strong>POP3:</strong> E-posta protokolüdür.",
+                "<strong>FTP:</strong> Dosya transfer protokolüdür."
+            ]
+        },
+        {
+            question: "36) C# programlamada multicast yayın yapmak için hangi nesne kullanılmalıdır?",
+            options: { A: "TCPClient", B: "WebClient", C: "IPEndPoint", D: "UdpClient", E: "VLC" },
+            correct: "D",
+            details: [
+                "<strong>UdpClient (Cevap):</strong> Multicast (bir kişiden gruba) sadece UDP protokolü ile mümkündür. TCP bire-birdir.",
+                "<strong>TCPClient:</strong> Unicast (Bire-Bir) bağlantı kurar.",
+                "<strong>VLC:</strong> Bir programdır, C# nesnesi değildir."
+            ]
+        }
+    ];
+
+    const quizContainer = document.getElementById('quiz-container');
+    const scoreElement = document.getElementById('score');
+    const totalElement = document.getElementById('total');
+    let score = 0;
+
+    totalElement.textContent = quizData.length;
+
+    function renderQuiz() {
+        quizData.forEach((data, index) => {
+            const card = document.createElement('div');
+            card.classList.add('question-card');
+
+            const questionTitle = document.createElement('div');
+            questionTitle.classList.add('question-text');
+            questionTitle.textContent = data.question;
+            card.appendChild(questionTitle);
+
+            const optionsDiv = document.createElement('div');
+            optionsDiv.classList.add('options');
+
+            // Şıkları oluştur
+            for (const [key, value] of Object.entries(data.options)) {
+                const btn = document.createElement('button');
+                btn.classList.add('option-btn');
+                btn.innerHTML = `<strong>${key})</strong> ${value}`;
+                btn.onclick = () => checkAnswer(btn, index, key, data.correct);
+                optionsDiv.appendChild(btn);
+            }
+            card.appendChild(optionsDiv);
+
+            // Açıklama alanı
+            const explanationDiv = document.createElement('div');
+            explanationDiv.id = `explanation-${index}`;
+            explanationDiv.classList.add('explanation');
+            
+            const ul = document.createElement('ul');
+            data.details.forEach(detail => {
+                const li = document.createElement('li');
+                li.innerHTML = detail;
+                ul.appendChild(li);
+            });
+            explanationDiv.appendChild(ul);
+            
+            card.appendChild(explanationDiv);
+            quizContainer.appendChild(card);
+        });
+    }
+
+    function checkAnswer(selectedBtn, index, selectedOption, correctOption) {
+        // Zaten cevaplanmış mı kontrol et
+        const parentDiv = selectedBtn.parentElement;
+        if (parentDiv.getAttribute('data-answered') === 'true') return;
+
+        parentDiv.setAttribute('data-answered', 'true');
+        const buttons = parentDiv.querySelectorAll('.option-btn');
+
+        // Doğru ve Yanlış Stilleri Uygula
+        buttons.forEach(btn => {
+            btn.classList.add('disabled'); // Tüm butonları pasif yap
+            if (btn.innerText.includes(correctOption + ")")) {
+                btn.classList.add('correct');
+            }
+        });
+
+        if (selectedOption === correctOption) {
+            score++;
+            scoreElement.textContent = score;
+        } else {
+            selectedBtn.classList.add('wrong');
+        }
+
+        // Açıklamayı Göster
+        document.getElementById(`explanation-${index}`).style.display = 'block';
+    }
+
+    // Uygulamayı Başlat
+    renderQuiz();
+
+</script>
+
+</body>
+</html>
